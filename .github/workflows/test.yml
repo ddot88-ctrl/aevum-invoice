@@ -24,8 +24,14 @@ jobs:
 
       - name: Install dependencies
         # lib/ is not in the repo (submodule pointers were never committed),
-        # so fetch forge-std + OpenZeppelin from .gitmodules here.
-        run: forge install
+        # so install the pinned deps explicitly. NOTE: plain `forge install`
+        # does nothing here, and explicit `forge install <dep>` refuses while
+        # .gitmodules already lists the submodule — remove it first.
+        # Verified locally from a lib/-less copy: build + 19/19 tests pass.
+        run: |
+          rm -f .gitmodules
+          forge install foundry-rs/forge-std@v1.17.0
+          forge install OpenZeppelin/openzeppelin-contracts@v5.4.0
 
       - name: Show Forge version
         run: forge --version
