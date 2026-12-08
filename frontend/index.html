@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aevum Invoices — stablecoin payments on Aevum Testnet</title>
+  <meta name="description" content="Create and pay tUSD8 invoices on Aevum Testnet (chain 44005) via InvoicePay. Testnet only — no real funds." />
+  <style>
+    :root { color-scheme: light; --ink:#1a1a2e; --muted:#5b5b6b; --line:#e2e2ea; --accent:#0f766e; --bg:#f7f7fa; --card:#fff; --warn:#b45309; --bad:#b91c1c; --ok:#15803d; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--ink); }
+    main { max-width: 760px; margin: 0 auto; padding: 24px 16px 64px; }
+    h1 { font-size: 28px; margin: 8px 0 4px; }
+    .sub { color: var(--muted); margin: 0 0 16px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin: 12px 0; }
+    .card h2 { font-size: 18px; margin: 0 0 10px; }
+    .row { display:flex; gap:8px; flex-wrap: wrap; align-items:center; }
+    .between { justify-content: space-between; }
+    label { display:block; font-size: 13px; color: var(--muted); margin: 10px 0 4px; }
+    input, select, textarea { width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 15px; }
+    .btn { border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 9px 14px; font-size: 15px; cursor: pointer; }
+    .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+    .btn.block { width: 100%; margin-top: 10px; }
+    .muted { color: var(--muted); }
+    .mono { font-family: ui-monospace, monospace; font-size: 13px; word-break: break-all; }
+    .pill { display:inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .pill.Open { background:#e0f2fe; color:#075985; }
+    .pill.Paid { background:#dcfce7; color:var(--ok); }
+    .pill.Cancelled, .pill.Refunded { background:#fee2e2; color:var(--bad); }
+    .warn { color: var(--warn); }
+    .ok { color: var(--ok); }
+    .bad { color: var(--bad); }
+    .hidden { display: none; }
+    .inv { border-top: 1px solid var(--line); padding: 10px 0; }
+    .inv:first-of-type { border-top: 0; }
+    .kv { display:grid; grid-template-columns: 110px 1fr; gap: 4px 8px; font-size: 14px; }
+    .kv dt { color: var(--muted); }
+    .kv dd { margin: 0; }
+    #log { white-space: pre-wrap; font-size: 13px; background:#111827; color:#e5e7eb; border-radius:8px; padding:10px; max-height:220px; overflow:auto; }
+    a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>🧾 Aevum Invoices</h1>
+    <p class="sub">Create and pay <strong>tUSD8</strong> invoices on <strong>Aevum Testnet (chain 44005)</strong>.
+    Funds move directly payer → merchant; the contract never holds funds. <strong>Testnet only — no real money.</strong></p>
+    <p class="muted">Contract: <a class="mono" id="contractLink" href="https://explorer-test.qday.info/address/0x6Ba660bF281e8069f8C09831Eacb4773F390885b" target="_blank" rel="noopener">0x6Ba660bF281e8069f8C09831Eacb4773F390885b</a>
+    · Token: <a class="mono" href="https://explorer-test.qday.info/address/0x456569838f1d43009A91ebA4263147Afd7233483" target="_blank" rel="noopener">tUSD8 0x4565…3483</a></p>
+
+    <section class="card" id="netCard">
+      <div class="row between"><h2>Network</h2><span id="netStatus" class="muted">Checking Aevum Testnet RPC…</span></div>
+      <p id="chainWarn" class="warn hidden"></p>
+    </section>
+
+    <section class="card" id="walletCard">
+      <div class="row between"><h2>Wallet</h2><button id="connectBtn" class="btn primary">Connect wallet</button></div>
+      <p id="walletInfo" class="muted">Not connected. Open this page in MetaMask (or any wallet browser) and connect. Your wallet must be on Aevum Testnet (chain 44005).</p>
+      <div id="balances" class="hidden">
+        <div>tQDAY balance: <strong id="gasBal">—</strong></div>
+        <div>tUSD8 balance: <strong id="tokenBal">—</strong></div>
+        <div>tUSD8 allowance to InvoicePay: <strong id="tokenAllow">—</strong></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Create invoice</h2>
+      <label for="amount">Amount (tUSD8)</label>
+      <input id="amount" type="number" min="0" step="any" inputmode="decimal" placeholder="0.50" />
+      <label for="dueHours">Due in (hours)</label>
+      <input id="dueHours" type="number" min="1" step="1" value="24" />
+      <label for="memo">Memo</label>
+      <input id="memo" type="text" maxlength="120" placeholder="e.g. Design work — November" />
+      <button id="createBtn" class="btn primary block">Create invoice</button>
+      <p id="createMsg" class="muted"></p>
+    </section>
+
+    <section class="card">
+      <h2>Find &amp; pay an invoice</h2>
+      <label for="lookupId">Invoice ID</label>
+      <div class="row"><input id="lookupId" type="number" min="1" step="1" placeholder="1" style="flex:1" />
+      <button id="lookupBtn" class="btn">Look up</button></div>
+      <div id="invoiceBox" class="hidden" style="margin-top:12px"></div>
+    </section>
+
+    <section class="card">
+      <div class="row between"><h2>Recent invoices</h2><button id="refreshBtn" class="btn">Refresh</button></div>
+      <div id="recentList"><p class="muted">Loading…</p></div>
+    </section>
+
+    <section class="card">
+      <h2>Activity log</h2>
+      <div id="log">Ready.\n</div>
+    </section>
+
+    <p class="muted">Faucet: <a href="https://faucet.qday.info" target="_blank" rel="noopener">faucet.qday.info</a> (5 tQDAY + 1 tUSD8 / 24h) or Discord <code>/faucet</code> (1 tQDAY + 5 tUSD8).
+    Built for the Aevum Builder Challenge #1 — Invoice Payments track. Contract verified on
+    <a href="https://explorer-test.qday.info/address/0x6Ba660bF281e8069f8C09831Eacb4773F390885b" target="_blank" rel="noopener">Blockscout</a>.</p>
+  </main>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
