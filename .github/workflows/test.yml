@@ -22,6 +22,11 @@ jobs:
       - name: Install Foundry
         uses: foundry-rs/foundry-toolchain@v1
 
+      - name: Install dependencies
+        # lib/ is not in the repo (submodule pointers were never committed),
+        # so fetch forge-std + OpenZeppelin from .gitmodules here.
+        run: forge install
+
       - name: Show Forge version
         run: forge --version
 
