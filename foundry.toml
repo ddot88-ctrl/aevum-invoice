@@ -2,6 +2,9 @@
 src = "src"
 out = "out"
 libs = ["lib"]
+# Aevum Testnet does not support Cancun opcodes (MCOPY): getInvoice reverts
+# on-chain with "invalid opcode: MCOPY". Compile for Shanghai instead.
+evm_version = "shanghai"
 
 [rpc_endpoints]
 aevum = "https://rpc-test.qday.info"

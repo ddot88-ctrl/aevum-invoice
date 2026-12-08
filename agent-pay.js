@@ -9,7 +9,7 @@ import { Contract, JsonRpcProvider, Wallet, formatUnits } from "ethers";
 const RPC_URL = process.env.RPC_URL || "https://rpc-test.qday.info";
 const EXPLORER = "https://explorer-test.qday.info";
 const TOKEN = "0x456569838f1d43009A91ebA4263147Afd7233483"; // tUSD8, 6 decimals
-const INVOICE_PAY = "0x6Ba660bF281e8069f8C09831Eacb4773F390885b";
+const INVOICE_PAY = "0x221936F24484f09c912CF534c4f1Ad3dfd0d31B2";
 const TOKEN_DECIMALS = 6;
 
 const INVOICE_ABI = [
