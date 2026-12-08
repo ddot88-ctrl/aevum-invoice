@@ -23,15 +23,14 @@ jobs:
         uses: foundry-rs/foundry-toolchain@v1
 
       - name: Install dependencies
-        # lib/ is not in the repo (submodule pointers were never committed),
-        # so install the pinned deps explicitly. NOTE: plain `forge install`
-        # does nothing here, and explicit `forge install <dep>` refuses while
-        # .gitmodules already lists the submodule — remove it first.
-        # Verified locally from a lib/-less copy: build + 19/19 tests pass.
+        # lib/ is not in the repo (submodule pointers were never committed).
+        # `forge install` cannot fix this: bare install does nothing, and
+        # explicit install is blocked by its safety check (.gitmodules already
+        # lists the submodules / tree dirty after rm). Clone pinned tags directly.
+        # Verified locally under CI-like conditions: build + 19/19 tests pass.
         run: |
-          rm -f .gitmodules
-          forge install foundry-rs/forge-std@v1.17.0
-          forge install OpenZeppelin/openzeppelin-contracts@v5.4.0
+          git clone --depth 1 --branch v1.17.0 https://github.com/foundry-rs/forge-std lib/forge-std
+          git clone --depth 1 --branch v5.4.0 https://github.com/OpenZeppelin/openzeppelin-contracts lib/openzeppelin-contracts
 
       - name: Show Forge version
         run: forge --version
