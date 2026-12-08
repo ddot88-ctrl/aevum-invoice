@@ -15,6 +15,17 @@ Funds move directly payer → merchant; the contract never holds funds.
   `refundInvoice(id)` (merchant, only after payment, full refund),
   `getInvoice(id)`. ReentrancyGuard, no admin, no backdoors.
 
+**Deployed (Aevum Testnet 44005):**
+[`0x221936F24484f09c912CF534c4f1Ad3dfd0d31B2`](https://explorer-test.qday.info/address/0x221936F24484f09c912CF534c4f1Ad3dfd0d31B2)
+— verified on Blockscout (solc 0.8.34, `evm_version = "shanghai"`).
+Live demo: https://ddot88-ctrl.github.io/aevum-invoice/
+
+> EVM note: Aevum Testnet does not support Cancun opcodes — a Cancun build
+> makes `getInvoice` revert with `invalid opcode: MCOPY`. The contract is
+> compiled for Shanghai (0 MCOPY in the bytecode). End-to-end verified live:
+> invoice #1 (0.01 tUSD8, memo "E2E test") created, approved, paid, and
+> readable via `getInvoice` on the live site.
+
 ## Test
 
 ```bash
