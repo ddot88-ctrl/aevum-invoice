@@ -40,16 +40,10 @@ contract InvoicePay is ReentrancyGuard {
     uint256 public nextInvoiceId = 1;
     mapping(uint256 => Invoice) private _invoices;
 
-    event InvoiceCreated(
-        uint256 indexed id, address indexed merchant, uint256 amount, uint256 dueDate, string memo
-    );
-    event InvoicePaid(
-        uint256 indexed id, address indexed payer, address indexed merchant, uint256 amount
-    );
+    event InvoiceCreated(uint256 indexed id, address indexed merchant, uint256 amount, uint256 dueDate, string memo);
+    event InvoicePaid(uint256 indexed id, address indexed payer, address indexed merchant, uint256 amount);
     event InvoiceCancelled(uint256 indexed id, address indexed merchant);
-    event InvoiceRefunded(
-        uint256 indexed id, address indexed merchant, address indexed payer, uint256 amount
-    );
+    event InvoiceRefunded(uint256 indexed id, address indexed merchant, address indexed payer, uint256 amount);
 
     error InvalidAmount();
     error InvalidDueDate();
@@ -65,10 +59,7 @@ contract InvoicePay is ReentrancyGuard {
     }
 
     /// @notice Create an invoice. Returns the new invoice id (starts at 1).
-    function createInvoice(uint256 amount, uint256 dueDate, string calldata memo)
-        external
-        returns (uint256 id)
-    {
+    function createInvoice(uint256 amount, uint256 dueDate, string calldata memo) external returns (uint256 id) {
         if (amount == 0) revert InvalidAmount();
         if (dueDate <= block.timestamp) revert InvalidDueDate();
 
@@ -96,10 +87,7 @@ contract InvoicePay is ReentrancyGuard {
     /// @notice Pay an open invoice in one step: approve via EIP-2612 permit
     ///         and settle in the same transaction. Reverts if the token does
     ///         not support permit().
-    function payInvoiceWithPermit(uint256 id, uint256 deadline, uint8 v, bytes32 r, bytes32 s)
-        external
-        nonReentrant
-    {
+    function payInvoiceWithPermit(uint256 id, uint256 deadline, uint8 v, bytes32 r, bytes32 s) external nonReentrant {
         Invoice storage inv = _openInvoice(id);
         if (block.timestamp > inv.dueDate) revert InvoiceExpired();
         IERC20Permit(address(token)).permit(msg.sender, address(this), inv.amount, deadline, v, r, s);
